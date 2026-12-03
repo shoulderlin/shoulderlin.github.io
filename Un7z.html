@@ -10,52 +10,59 @@
   <ul id="fileList"></ul>
 
   <script type="module">
-    import { Archive } from 'https://cdn.jsdelivr.net/npm/libarchive.js@2.0.2/dist/libarchive.js';
+    import SevenZip from 'https://cdn.jsdelivr.net/npm/7z-wasm@1.1.0/+esm';
 
     const status = document.getElementById('status');
     const list = document.getElementById('fileList');
 
-    // 1. 將遠端 Worker 腳本轉為同源的 Blob URL 以繞過跨域限制
-    async function getSameOriginWorkerUrl(url) {
-      const response = await fetch(url);
-      const code = await response.text();
-      const blob = new Blob([code], { type: 'application/javascript' });
-      return URL.createObjectURL(blob);
-    }
+    // 遞迴讀取 Emscripten 虛擬檔案系統並產生下載連結
+    function listFiles(sevenZip, dirPath, basePath = '') {
+      const entries = sevenZip.FS.readdir(dirPath);
+      for (const entry of entries) {
+        if (entry === '.' || entry === '..') continue;
+        const fullFsPath = `${dirPath}/${entry}`;
+        const displayPath = basePath ? `${basePath}/${entry}` : entry;
+        const stat = sevenZip.FS.stat(fullFsPath);
 
-    // 2. 遞迴列出解壓縮後的巢狀資料夾與檔案
-    function renderFiles(tree, path = '') {
-      for (const [name, item] of Object.entries(tree)) {
-        const fullPath = path ? `${path}/${name}` : name;
-        if (item instanceof File) {
-          const url = URL.createObjectURL(item);
+        if (sevenZip.FS.isDir(stat.mode)) {
+          listFiles(sevenZip, fullFsPath, displayPath);
+        } else {
+          const fileData = sevenZip.FS.readFile(fullFsPath);
+          const blob = new Blob([fileData]);
+          const url = URL.createObjectURL(blob);
           const li = document.createElement('li');
-          li.innerHTML = `<a href="${url}" download="${name}">${fullPath}</a>`;
+          li.innerHTML = `<a href="${url}" download="${entry}">${displayPath}</a>`;
           list.appendChild(li);
-        } else if (typeof item === 'object' && item !== null) {
-          renderFiles(item, fullPath);
         }
       }
     }
-
-    // 初始化 Worker
-    const workerBlobUrl = await getSameOriginWorkerUrl(
-      'https://cdn.jsdelivr.net/npm/libarchive.js@2.0.2/dist/worker-bundle.js'
-    );
-    Archive.init({ workerUrl: workerBlobUrl });
 
     document.getElementById('fileInput').addEventListener('change', async (e) => {
       const file = e.target.files[0];
       if (!file) return;
 
-      status.textContent = '解壓縮中，請稍候...';
+      status.textContent = '載入解壓縮引擎與處理中，請稍候...';
       list.innerHTML = '';
 
       try {
-        const archive = await Archive.open(file);
-        const obj = await archive.extractFiles();
+        // 初始化 7z-wasm（每次初始化乾淨的虛擬檔案系統）
+        const sevenZip = await SevenZip({
+          locateFile: (path) => `https://cdn.jsdelivr.net/npm/7z-wasm@1.1.0/${path}`
+        });
+
+        // 將上傳的檔案寫入虛擬檔案系統
+        const buffer = new Uint8Array(await file.arrayBuffer());
+        const archiveName = 'input.7z';
+        const outDir = '/extracted';
+
+        sevenZip.FS.writeFile(archiveName, buffer);
+        sevenZip.FS.mkdir(outDir);
+
+        // 執行 7z 解壓縮指令（若有密碼可將 '-p' 改為 '-p你的密碼'）
+        sevenZip.callMain(['x', archiveName, `-o${outDir}`, '-y', '-p']);
+
         status.textContent = '解壓縮完成！點擊檔名即可下載：';
-        renderFiles(obj);
+        listFiles(sevenZip, outDir);
       } catch (err) {
         console.error(err);
         status.textContent = `解壓縮失敗：${err.message}`;
