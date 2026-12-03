@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>7z 瀏覽器解壓縮工具</title>
+</head>
+<body>
+  <input type="file" id="fileInput" accept=".7z" />
+  <ul id="fileList"></ul>
+
+  <script type="module">
+    import { Archive } from 'https://cdn.jsdelivr.net/npm/libarchive.js@2.0.2/dist/libarchive.js';
+
+    Archive.init({
+      workerUrl: 'https://cdn.jsdelivr.net/npm/libarchive.js@2.0.2/dist/worker-bundle.js'
+    });
+
+    document.getElementById('fileInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const archive = await Archive.open(file);
+      const obj = await archive.extractFiles();
+      console.log('解壓縮結果：', obj);
+
+      // 顯示解壓縮出來的檔案清單與下載連結
+      const list = document.getElementById('fileList');
+      list.innerHTML = '';
+      for (const [name, extractedFile] of Object.entries(obj)) {
+        const url = URL.createObjectURL(extractedFile);
+        const li = document.createElement('li');
+        li.innerHTML = `<a href="${url}" download="${name}">${name}</a>`;
+        list.appendChild(li);
+      }
+    });
+  </script>
+</body>
+</html>
