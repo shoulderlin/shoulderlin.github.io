@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MacBook Air (M1 8GB) 24 小時地端 Hermes AI 助理建置指南</title>
+  <style>
+    :root {
+      --bg-color: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --border: #e2e8f0;
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.65;
+      padding: 2rem 1rem;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 2px solid var(--border);
+    }
+    header h1 {
+      font-size: 1.85rem;
+      color: var(--text-main);
+      margin-bottom: 0.5rem;
+    }
+    header p {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+    .badge-group {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+    .badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+      margin-bottom: 1.75rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    h2 {
+      font-size: 1.35rem;
+      color: var(--primary);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    h3 {
+      font-size: 1.1rem;
+      margin: 1.25rem 0 0.5rem;
+      color: var(--text-main);
+    }
+    p, li {
+      margin-bottom: 0.6rem;
+    }
+    ul, ol {
+      padding-left: 1.5rem;
+    }
+    .code-wrapper {
+      position: relative;
+      margin: 0.75rem 0 1.25rem;
+    }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 1rem 1.25rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.3rem 0.65rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.95rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+    }
+    th {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .callout {
+      background: var(--warn-bg);
+      border-left: 4px solid var(--warn-border);
+      color: var(--warn-text);
+      padding: 1rem 1.25rem;
+      border-radius: 6px;
+      margin: 1rem 0;
+      font-size: 0.95rem;
+    }
+    .callout strong {
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>MacBook Air (M1 8GB) 地端 Hermes 助理建置手冊</h1>
+    <p>將閒置筆電改造為 24 小時全自動、零 API 費用的本機 AI 秘書主機</p>
+    <div class="badge-group">
+      <span class="badge">硬體：M1 / 8GB RAM</span>
+      <span class="badge">推論引擎：Ollama</span>
+      <span class="badge">模型：Qwen 3.5 (4B) / 16K Context</span>
+      <span class="badge">框架：Hermes Agent</span>
+    </div>
+  </header>
+
+  <!-- 第一部分：硬體與電源設定 -->
+  <section>
+    <h2>一、 閒置 MacBook Air 掛機與電源設定</h2>
+    <p>讓筆電在接上電源時不進入休眠，同時兼顧無風扇散熱與電池壽命保護。</p>
+
+    <h3>1. 僅在「外接電源」時停用睡眠（推薦）</h3>
+    <p>使用 <code>-c</code> 參數可確保拔除電源或停電時，筆電仍能正常休眠保護電池：</p>
+    <div class="code-wrapper">
+      <button class="copy-btn" onclick="copyCode(this)">複製</button>
+      <pre><code>sudo pmset -c disablesleep 1</code></pre>
+    </div>
+
+    <h3>2. 恢復預設睡眠設定（日後不再掛機時使用）</h3>
+    <div class="code-wrapper">
+      <button class="copy-btn" onclick="copyCode(this)">複製</button>
+      <pre><code>sudo pmset -a disablesleep 0</code></pre>
+    </div>
+
+    <div class="callout">
+      <strong>⚠️ 無風扇機型散熱與電池保養提醒：</strong>
+      <ul>
+        <li><strong>散熱建議：</strong>跑地端模型時晶片負載較高，建議將筆電置於通風硬質桌面，並<strong>保持螢幕微開（將螢幕亮度調至 0）</strong>，避免完全合蓋造成積熱降頻或傷及螢幕鍍膜。</li>
+        <li><strong>電池保護：</strong>建議安裝 <strong>AlDente</strong> 等充電限制工具，將長期插電的充電上限鎖定在 <strong>70%～80%</strong>，防止電池鼓包。</li>
+        <li><strong>釋放記憶體：</strong>掛機時請關閉瀏覽器、通訊軟體桌面版等吃記憶體的程式，將 RAM 完整保留給 Ollama 與 Hermes。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 第二部分：Ollama 與 8GB 專屬模型配置 -->
+  <section>
+    <h2>二、 Ollama 記憶體限制與專屬模型配置</h2>
+    <p>macOS 系統約佔用 3GB 記憶體，剩餘約 5GB 需同時容納模型權重與上下文（Context），因此模型必須控制在 4B 以內並鎖定 Context 長度。</p>
+
+    <h3>1. 推薦地端模型對照</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>模型名稱</th>
+          <th>下載指令</th>
+          <th>特性與適用場景</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Qwen 3.5 (4B)</strong></td>
+          <td><code>ollama pull qwen3.5:4b</code></td>
+          <td><strong>首選全能型：</strong>中文理解佳、程式與 Tool Calling 能力同級最強。</td>
+        </tr>
+        <tr>
+          <td><strong>Gemma 4 (E2B QAT)</strong></td>
+          <td><code>ollama pull gemma4:e2b-it-qat</code></td>
+          <td><strong>極致省記憶體：</strong>量化體積更小、推論速度最快，不易觸發 Swap。</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>2. 建立 16K 上下文專屬設定檔（Modelfile）</h3>
+    <p>預設 64K Context 會使 8GB 記憶體溢位。透過建立專屬 Modelfile 將 Context 鎖定在 <strong>16384 (16K)</strong> 並降低隨機性，可穩定處理約 1.2 萬～1.5 萬中文字且總記憶體佔用控制在 4GB 內：</p>
+    <div class="code-wrapper">
+      <button class="copy-btn" onclick="copyCode(this)">複製</button>
+      <pre><code>cat << 'EOF' > Modelfile-hermes
+FROM qwen3.5:4b
+PARAMETER num_ctx 16384
+PARAMETER temperature 0.3
+EOF
+
+ollama create hermes-assistant -f Modelfile-hermes</code></pre>
+    </div>
+
+    <h3>3. 限制 Ollama 同時載入模型數量</h3>
+    <p>防止系統背景同時載入多個模型搶佔 8GB 記憶體（設定後請重啟 Ollama App）：</p>
+    <div class="code-wrapper">
+      <button class="copy-btn" onclick="copyCode(this)">複製</button>
+      <pre><code>launchctl setenv OLLAMA_MAX_LOADED_MODELS 1
+launchctl setenv OLLAMA_NUM_PARALLEL 1</code></pre>
+    </div>
+  </section>
+
+  <!-- 第三部分：Hermes Agent 安裝與常駐服務 -->
+  <section>
+    <h2>三、 安裝 Hermes Agent 並設為 24 小時背景服務</h2>
+
+    <h3>1. 安裝 Hermes Agent</h3>
+    <div class="code-wrapper">
+      <button class="copy-btn" onclick="copyCode(this)">複製</button>
+      <pre><code>curl -fsSL https://nousresearch.com | bash</code></pre>
+    </div>
+
+    <h3>2. 串接本機 Ollama 模型</h3>
+    <p>執行設定精靈並填入以下對應參數：</p>
+    <div class="code-wrapper">
+      <button class="copy-btn" onclick="copyCode(this)">複製</button>
+      <pre><code>hermes setup</code></pre>
+    </div>
+    <ul>
+      <li><strong>Provider：</strong>選擇 <code>Custom Endpoint</code></li>
+      <li><strong>Base URL：</strong>輸入 <code>http://localhost:11434/v1</code></li>
+      <li><strong>API Key：</strong>輸入 <code>no-key</code>（任意字串即可）</li>
+      <li><strong>Model：</strong>輸入 <code>hermes-assistant</code></li>
+    </ul>
+
+    <h3>3. 綁定通訊軟體並啟動開機自動背景執行</h3>
+    <p>透過 <code>launchd</code> 常駐於背景，無需保持終端機開啟：</p>
+    <div class="code-wrapper">
+      <button class="copy-btn" onclick="copyCode(this)">複製</button>
+      <pre><code># 1. 設定 Telegram 或 Discord 遠端控制
+hermes gateway setup
+
+# 2. 安裝並啟動系統背景常駐服務
+hermes gateway install
+hermes gateway start
+
+# 3. 隨時檢查運作狀態
+hermes gateway status</code></pre>
+    </div>
+  </section>
+
+  <!-- 第四部分：四大任務實戰指南 -->
+  <section>
+    <h2>四、 四大自動化任務在 8GB 機型的實戰防呆策略</h2>
+    <ul>
+      <li>
+        <strong>接 MCP 做秘書工作（防爆記憶體關鍵）：</strong>
+        每個 MCP Server 的工具說明書都會佔用 System Prompt。請<strong>只掛載最核心的 2～3 個 MCP</strong>（例如 Google Calendar、Filesystem、Notion/Gmail），並關閉用不到的冷門子工具，避免光工具定義就吃掉 8K+ tokens。
+      </li>
+      <li>
+        <strong>整理筆記摘要：</strong>
+        單次輸入上限建議控制在 1.2 萬中文字以內。若遇長篇逐字稿，請指示 Hermes <strong>分段讀取（Chunking）</strong>產出段落重點後再彙整，避免觸發 SSD Swap 導致機身發熱降頻。
+      </li>
+      <li>
+        <strong>定時爬蟲通知：</strong>
+        搭配 Hermes 內建排程（Cron）與 Telegram 推播。爬蟲抓取網頁後，<strong>務必先用 Python/Shell 腳本過濾 HTML 標籤並轉為純文字或 Markdown</strong>，再交給 4B 模型判讀摘要，可大幅縮短推論時間。
+      </li>
+      <li>
+        <strong>撰寫簡單腳本：</strong>
+        <code>qwen3.5:4b</code> 適合撰寫資料夾整理、檔案格式轉換、API 串接等 Python/Shell 腳本。建議要求 Hermes 先在本地測試執行確認無誤後，再加入排程任務。
+      </li>
+    </ul>
+  </section>
+
+  <footer>
+    整理自對話配置指南 • 適用環境：macOS Apple Silicon (M1 8GB) + Ollama + Hermes Agent
+  </footer>
+</div>
+
+<script>
+  function copyCode(button) {
+    const codeBlock = button.nextElementSibling.querySelector('code');
+    navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+      const originalText = button.innerText;
+      button.innerText = '已複製！';
+      setTimeout(() => {
+        button.innerText = originalText;
+      }, 1500);
+    });
+  }
+</script>
+
+</body>
+</html>
